@@ -44,6 +44,7 @@ from plane.utils.content_validator import (
     validate_binary_data,
 )
 from plane.utils.state_restrictions import is_state_allowed_for_user
+from plane.utils.oblasti import requested_labels_on_create
 
 
 class IssueFlatSerializer(BaseSerializer):
@@ -269,6 +270,10 @@ class IssueCreateSerializer(BaseSerializer):
                     )
                 except IntegrityError:
                     pass
+
+        # Issue.save() mohl přidat štítek oblasti - bez duplicit, ruční volba oblasti má přednost
+        if labels:
+            labels = requested_labels_on_create(issue, labels)
 
         if labels is not None and len(labels):
             try:

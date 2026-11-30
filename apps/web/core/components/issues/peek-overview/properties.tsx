@@ -174,7 +174,7 @@ export const PeekOverviewProperties = observer(function PeekOverviewProperties(p
   // (Náklady celkem, Navolání zakázky, Postprodukce) - viz server-computed-fields.ts.
   // Záměrně ne issueOperations.fetch - ten by při chybě přepnul celý peek do chybového stavu.
   const refreshServerComputedFields = () => {
-    void refreshServerComputedIssueFields(workspaceSlug, projectId, issueId, rootIssueStore.issues.updateIssue);
+    void refreshServerComputedIssueFields(workspaceSlug, projectId, issueId, rootIssueStore.issues);
   };
   const { getUserDetails } = useMember();
 

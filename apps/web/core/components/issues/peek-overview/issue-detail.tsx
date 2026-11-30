@@ -153,7 +153,7 @@ export const PeekOverviewIssueDetails = observer(function PeekOverviewIssueDetai
               workspaceSlug,
               issue.project_id,
               issue.id,
-              rootIssueStore.issues.updateIssue
+              rootIssueStore.issues
             );
         }}
         setIsSubmitting={(value) => setIsSubmitting(value)}

@@ -169,7 +169,7 @@ export const IssueDetailsSidebar = observer(function IssueDetailsSidebar(props: 
   // Po uložení nákladu / "Závazně objednáno" načte hodnoty, které dopočítal backend
   // (Náklady celkem, Navolání zakázky, Postprodukce) - viz server-computed-fields.ts.
   const refreshServerComputedFields = () => {
-    void refreshServerComputedIssueFields(workspaceSlug, projectId, issueId, rootIssueStore.issues.updateIssue);
+    void refreshServerComputedIssueFields(workspaceSlug, projectId, issueId, rootIssueStore.issues);
   };
 
   const { getUserDetails } = useMember();

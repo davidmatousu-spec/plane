@@ -23,6 +23,7 @@ from .project import ProjectBaseModel
 from plane.utils.uuid import convert_uuid_to_integer
 from plane.utils.time_estimate import parse_phase_hours, postproduction_cost_from_hours
 from plane.utils.issue_dates import is_invoice_state_name, local_today
+from plane.utils.oblasti import REGION_PROJECT_IDS, extract_coordinates, region_key_for_point, sync_region_label
 from .description import Description
 from plane.db.mixins import ChangeTrackerMixin
 from .state import StateGroup
@@ -470,6 +471,22 @@ class Issue(ProjectBaseModel):
             except Exception:
                 pass
 
+        # Oblast (štítek "Oblast Sankot/Mišík/Pertl/Praha", "Mimo oblasti") z GPS souřadnic
+        # nebo odkazu na mapu v popisu - jen projekt PASPORTY. Přepočítá se jen u nového
+        # issue nebo když se bod v popisu změní, ruční úprava štítku jinak vydrží. Smazání
+        # souřadnic štítek nemaže. Štítek se zapisuje až po uložení issue (potřebuje jeho id).
+        pending_region_key = None
+        region_on_create = self._state.adding
+        try:
+            if str(self.project_id) in REGION_PROJECT_IDS and (self._state.adding or old_cost_instance is not None):
+                old_region_description = old_cost_instance.description_html if old_cost_instance is not None else None
+                if self.description_html != old_region_description:
+                    new_point = extract_coordinates(self.description_html)
+                    if new_point is not None and new_point != extract_coordinates(old_region_description):
+                        pending_region_key = region_key_for_point(*new_point)
+        except Exception as e:
+            log_exception(e)
+
         # ==============================================================================
         # STANDARDNÍ PLANE LOGIKA
         # ==============================================================================
@@ -527,6 +544,21 @@ class Issue(ProjectBaseModel):
                 else strip_tags(self.description_html)
             )
             super(Issue, self).save(*args, **kwargs)
+
+        if pending_region_key is not None:
+            # Chyba štítku nesmí shodit uložení issue (popis už je uložený)
+            try:
+                from crum import get_current_user
+
+                current_user = get_current_user()
+                actor_id = (
+                    current_user.id
+                    if current_user is not None and not current_user.is_anonymous
+                    else self.updated_by_id or self.created_by_id
+                )
+                sync_region_label(self, pending_region_key, actor_id=actor_id, log_activity=not region_on_create)
+            except Exception as e:
+                log_exception(e)
 
 
 class IssueBlocker(ProjectBaseModel):

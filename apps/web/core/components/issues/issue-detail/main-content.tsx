@@ -153,7 +153,7 @@ export const IssueMainContent = observer(function IssueMainContent(props: Props)
                 workspaceSlug,
                 issue.project_id,
                 issue.id,
-                rootIssueStore.issues.updateIssue
+                rootIssueStore.issues
               );
           }}
           projectId={issue.project_id}

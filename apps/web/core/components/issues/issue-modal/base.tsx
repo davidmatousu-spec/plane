@@ -22,6 +22,10 @@ import { FileService } from "@/services/file.service";
 const fileService = new FileService();
 // local imports
 import { CreateIssueToastActionItems } from "../create-issue-toast-action-items";
+import {
+  descriptionAffectsServerComputedFields,
+  refreshServerComputedIssueFields,
+} from "../server-computed-fields";
 import { DraftIssueLayout } from "./draft-issue-layout";
 import { IssueFormRoot } from "./form";
 import type { IssueFormProps } from "./form";
@@ -68,7 +72,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   const { issues } = useIssues(storeType);
   const { issues: projectIssues } = useIssues(EIssuesStoreType.PROJECT);
   const { issues: draftIssues } = useIssues(EIssuesStoreType.WORKSPACE_DRAFT);
-  const { fetchIssue } = useIssueDetail();
+  const { fetchIssue, rootIssueStore } = useIssueDetail();
   const { allowedProjectIds, handleCreateUpdatePropertyValues, handleCreateSubWorkItem } = useIssueModal();
   const { getProjectByIdentifier } = useProject();
   // current store details
@@ -260,6 +264,16 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
     try {
       if (isDraft) await draftIssues.updateIssue(workspaceSlug.toString(), data.id, payload);
       else if (updateIssue) await updateIssue(payload.project_id, data.id, payload);
+
+      // Backend mohl z popisu přepočítat Postprodukci a štítek oblasti - načíst je do store,
+      // jinak by další ruční úprava štítků poslala zastaralý seznam a štítek oblasti smazala.
+      if (!isDraft && descriptionAffectsServerComputedFields(payload.description_html))
+        void refreshServerComputedIssueFields(
+          workspaceSlug.toString(),
+          payload.project_id,
+          data.id,
+          rootIssueStore.issues
+        );
 
       // check if we should add/remove issue to/from cycle
       if (
