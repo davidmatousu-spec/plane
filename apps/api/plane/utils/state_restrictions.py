@@ -4,16 +4,16 @@
 # whose IDs are in their allowlist: the states endpoint returns just those
 # states, and every issue endpoint returns only issues in those states.
 # Users not listed here are completely unaffected.
+#
+# Format (email malými písmeny -> seznam UUID povolených stavů):
+#     "jmeno@firma.cz": [
+#         "f8a976f5-2152-43f5-b36a-cc61bc9d71c6",  # Schůzka (domluvený termín)
+#     ],
+# UUID stavů: /api/workspaces/atelier-onixia/projects/<project_id>/states/ v prohlížeči.
+#
+# 2026-12-14: omezení pro tomas.slama@onixia-pasport.cz zrušeno - vidí vše jako ostatní.
 
-RESTRICTED_STATE_USERS = {
-    "tomas.slama@onixia-pasport.cz": [
-        "f8a976f5-2152-43f5-b36a-cc61bc9d71c6",  # Schůzka (domluvený termín)
-        "a1cb9cc0-825d-43b9-a10f-6d00e3d99156",  # Vytvořit zakázku
-        "dad2e6f5-b80b-4c3b-8b33-5f43bc5fa6cc",  # LEAD
-        "d9eb1998-12b9-4c57-98f0-9053c0a8823d",  # ON HOLD
-        "fe0d3c44-ba2e-48fa-8180-7cd4261121a8",  # Po volbách
-    ],
-}
+RESTRICTED_STATE_USERS = {}
 
 
 def get_allowed_state_ids(user):
